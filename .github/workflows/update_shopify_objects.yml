@@ -3,6 +3,7 @@ name: Update Shopify Liquid objects
 on:
   schedule:
     - cron: "0 15 * * *" # Daily at 15:00 UTC (1am AEST)
+  workflow_dispatch: # Run manually from the Actions tab or with `gh workflow run`
 
 permissions:
   contents: write
@@ -29,57 +30,23 @@ jobs:
         id: changes
         run: |
           set -euo pipefail # just making double sure
-          if git diff --quiet -- src/shopify_liquid_objects.rs; then
+          if git diff --quiet HEAD -- src/shopify_liquid_objects.rs; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
-
-            # Capture the diff and save it to a file
-            git diff -- src/shopify_liquid_objects.rs > diff.md
-
-            # Also create a stats summary
-            git diff --stat -- src/shopify_liquid_objects.rs > diff-stats.md
-
-            # Set the diff as a multiline output
-            # Using EOF delimiter to handle multiline content
-            {
-              echo 'diff<<EOF'
-              cat diff.md
-              echo 'EOF'
-            } >> "$GITHUB_OUTPUT"
-
-            # Set the stats as output
-            {
-              echo 'diff_stats<<EOF'
-              cat diff-stats.md
-              echo 'EOF'
-            } >> "$GITHUB_OUTPUT"
           fi
+
+          # The same report `make shopify` prints locally. It becomes the PR body and the run summary
+          bash scripts/shopify-changes.sh | tee "$RUNNER_TEMP/pr-body.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Create Pull Request
         if: steps.changes.outputs.changed == 'true'
-        uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8.1.1
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           commit-message: "Update Shopify liquid objects"
           title: "Update Shopify Liquid Objects"
-          body: |
-            Automated update of Shopify liquid objects from upstream
-            [Shopify/theme-liquid-docs](https://raw.githubusercontent.com/Shopify/theme-liquid-docs/main/data/objects.json) repo.<br>
-
-            ## Summary
-            ```
-            ${{ steps.changes.outputs.diff_stats }}
-            ```
-
-            <details>
-            <summary>View full diff</summary>
-
-            ```diff
-            ${{ steps.changes.outputs.diff }}
-            ```
-
-            </details>
+          body-path: ${{ runner.temp }}/pr-body.md
           branch: auto-update-shopify-objects
           add-paths: src/shopify_liquid_objects.rs
           delete-branch: true

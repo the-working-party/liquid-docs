@@ -254,9 +254,15 @@ To contribute please note:
 - As much of the logic as possible is kept in the rust code base to keep this library fast and efficient.
   JS is only used to interface with the filesystem as WASI isn't mature enough yet.
 - We use the definitions of the upstream [Shopify/theme-liquid-docs](https://raw.githubusercontent.com/Shopify/theme-liquid-docs/main/data/objects.json) repo to detect valid types. This is checked in a [Github action](./.github/workflows/update_shopify_objects.yml) once a day and if changes are found a PR is generated automatically.
+- To build locally you need the Rust toolchain and [wasm-pack](https://github.com/wasm-bindgen/wasm-pack) on your `PATH` (`cargo install wasm-pack`).
+- The [Makefile](./Makefile) holds the common tasks:
+  - `make test` runs what CI runs
+  - `make bump` bumps all pnpm and Cargo dependencies
+  - `make shopify` checks Shopify for object changes and write changes to `src/shopify_liquid_objects.rs`
 
 ## Releases
 
+- v3.5.0  - Added new Shopify Liquid type `url` and removed `remote_details`, `remote_product` and `remote_shop`, bumped dependencies
 - v3.4.0  - Added new Shopify Liquid types `brand_colors`, `metafield_namespace`, `metafields` and `option_with_value`
 - v3.3.1  - Updated dependencies
 - v3.3.0  - Added new Shopify Liquid types `remote_details`, `remote_product` and `remote_shop`
