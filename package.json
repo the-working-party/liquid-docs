@@ -1,6 +1,6 @@
 {
 	"name": "@the-working-party/liquid-docs",
-	"version": "3.4.0",
+	"version": "3.5.0",
 	"description": "A parser for Shopify liquid doc tags using Rust/WASM",
 	"bin": {
 		"liquid-docs-check": "index.js"
@@ -19,7 +19,7 @@
 		"registry": "https://registry.npmjs.org",
 		"access": "public"
 	},
-	"packageManager": "pnpm@12.18.0",
+	"packageManager": "pnpm@12.26.0",
 	"scripts": {
 		"build:wasm": "wasm-pack build --release --target nodejs --out-dir pkg && rm -f pkg/.gitignore && rm -f pkg/README.md && rm -f pkg/LICENSE && rm -f pkg/package.json",
 		"build:ts": "tsc",
@@ -52,10 +52,9 @@
 	},
 	"devDependencies": {
 		"@types/node": "^20.19.43",
-		"typescript": "^7.0.2",
-		"wasm-pack": "^0.15.1"
+		"typescript": "^7.0.2"
 	},
 	"dependencies": {
-		"glob": "^14.0.4"
+		"glob": "^15.0.0"
 	}
 }
